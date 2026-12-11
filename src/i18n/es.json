@@ -78,5 +78,18 @@
   "settings.highContrast": "Alto contraste",
   "settings.highContrastHint": "Colores aptos para daltonismo: azul (coincide), naranja (en parte) y gris (no coincide).",
   "game.announceWin": "{name}: ¡correcto! Era el personaje del día.",
-  "game.announce": "{name}: {details}."
+  "game.announce": "{name}: {details}.",
+  "header.archive": "Días anteriores",
+  "archive.empty": "Todavía no hay días anteriores. ¡Vuelve mañana!",
+  "archive.note": "Los días anteriores no cuentan para las estadísticas ni para la racha.",
+  "archive.today": "Hoy",
+  "archive.solved": "Resuelto en {n} intentos",
+  "archive.solvedOne": "Resuelto al primer intento",
+  "archive.inProgress": "En curso: {n} intentos",
+  "archive.inProgressOne": "En curso: 1 intento",
+  "archive.notPlayed": "Sin jugar",
+  "archive.badge": "Día anterior",
+  "archive.back": "Volver al personaje de hoy",
+  "archive.hint": "Adivina el personaje del día #{day}. No cuenta para las estadísticas.",
+  "victory.answerPast": "El personaje de ese día era"
 }

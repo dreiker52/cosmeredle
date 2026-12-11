@@ -14,6 +14,12 @@ export interface Stats {
   lastWonDay: number | null;
 }
 
+/** Progreso de un día: intentos en orden y si se resolvió. */
+export interface DayProgress {
+  guesses: string[];
+  solved: boolean;
+}
+
 export interface SaveData {
   version: number;
   /**
@@ -21,7 +27,10 @@ export interface SaveData {
    * `theme`: "system" (o sin definir) sigue al sistema operativo. `highContrast`: colores aptos para daltonismo.
    */
   settings: { lang?: Lang; seenHelp?: boolean; theme?: Theme; highContrast?: boolean };
-  game: { dayIndex: number; guesses: string[]; solved: boolean } | null;
+  /** Partida del día (la que cuenta para las estadísticas). */
+  game: ({ dayIndex: number } & DayProgress) | null;
+  /** Progreso de los días anteriores, por número de día. */
+  archive: Record<string, DayProgress>;
   stats: Stats;
 }
 
@@ -34,7 +43,7 @@ export const emptyStats = (): Stats => ({
   lastWonDay: null,
 });
 
-const empty = (): SaveData => ({ version: VERSION, settings: {}, game: null, stats: emptyStats() });
+const empty = (): SaveData => ({ version: VERSION, settings: {}, game: null, archive: {}, stats: emptyStats() });
 
 /** Lee el estado guardado. Nunca lanza: si localStorage no está disponible devuelve un estado vacío. */
 export function load(): SaveData {
@@ -48,6 +57,7 @@ export function load(): SaveData {
       ...base,
       ...data,
       settings: { ...base.settings, ...data.settings },
+      archive: { ...base.archive, ...data.archive },
       stats: { ...base.stats, ...data.stats },
     } as SaveData;
   } catch {
@@ -61,6 +71,27 @@ export function save(data: SaveData): void {
   } catch {
     // Almacenamiento bloqueado o lleno: el juego sigue funcionando sin persistencia.
   }
+}
+
+/** Progreso guardado del día `day`, tanto si fue la partida del día como si se jugó después. */
+export function progressFor(data: SaveData, day: number): DayProgress | undefined {
+  const archived = data.archive[day];
+  if (archived) return archived;
+  const g = data.game;
+  return g && g.dayIndex === day ? { guesses: g.guesses, solved: g.solved } : undefined;
+}
+
+/**
+ * Guarda el progreso del día `day`. Si es la partida del día (`daily`) va a `game`; si no, al archivo.
+ * Al empezar la partida de un día nuevo, la anterior pasa al archivo para que siga en la lista.
+ */
+export function withProgress(data: SaveData, day: number, progress: DayProgress, daily: boolean): SaveData {
+  const archive = { ...data.archive };
+  if (!daily) return { ...data, archive: { ...archive, [day]: progress } };
+  const g = data.game;
+  if (g && g.dayIndex !== day) archive[g.dayIndex] = { guesses: g.guesses, solved: g.solved };
+  delete archive[day];
+  return { ...data, archive, game: { dayIndex: day, ...progress } };
 }
 
 /** Punto de entrada para futuras migraciones de formato. */

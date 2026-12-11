@@ -10,10 +10,12 @@ interface Props {
   target: Character;
   guesses: Character[];
   streak: number;
+  /** Día anterior: sin racha ni cuenta atrás. */
+  archived?: boolean;
   yesterday: Character | undefined;
 }
 
-export function VictoryCard({ day, target, guesses, streak, yesterday }: Props) {
+export function VictoryCard({ day, target, guesses, streak, archived = false, yesterday }: Props) {
   const guessCount = guesses.length;
   const { t, lang } = useI18n();
   const [showDetails, setShowDetails] = useState(false);
@@ -29,11 +31,11 @@ export function VictoryCard({ day, target, guesses, streak, yesterday }: Props) 
   return (
     <section aria-live="polite" className="rounded-xl border border-brass-700 bg-storm-900 p-5 text-center shadow-lg">
       <h2 className="font-display text-2xl font-bold text-brass-300">{t("victory.title")}</h2>
-      <p className="mt-2 text-mist-300">{t("victory.answer")}</p>
+      <p className="mt-2 text-mist-300">{t(archived ? "victory.answerPast" : "victory.answer")}</p>
       <p className="font-display text-3xl font-bold text-mist-100">{displayName(target, lang)}</p>
       <p className="mt-1 text-sm text-mist-300">
-        {guessCount === 1 ? t("victory.inOneGuess") : t("victory.inGuesses", { n: guessCount })} ·{" "}
-        {t("victory.streak", { n: streak })}
+        {guessCount === 1 ? t("victory.inOneGuess") : t("victory.inGuesses", { n: guessCount })}
+        {!archived && ` · ${t("victory.streak", { n: streak })}`}
       </p>
 
       <div className="mt-4">
@@ -89,10 +91,12 @@ export function VictoryCard({ day, target, guesses, streak, yesterday }: Props) 
         </dl>
       )}
 
-      <div className="mt-5 border-t border-mist-700 pt-4">
-        <p className="text-sm text-mist-500">{t("game.nextIn")}</p>
-        <Countdown />
-      </div>
+      {!archived && (
+        <div className="mt-5 border-t border-mist-700 pt-4">
+          <p className="text-sm text-mist-500">{t("game.nextIn")}</p>
+          <Countdown />
+        </div>
+      )}
       {yesterday && (
         <p className="mt-3 text-sm text-mist-500">
           {t("victory.yesterday")} <span className="font-semibold text-mist-300">{displayName(yesterday, lang)}</span>

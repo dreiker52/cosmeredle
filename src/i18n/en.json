@@ -78,5 +78,18 @@
   "settings.highContrast": "High contrast",
   "settings.highContrastHint": "Colorblind-friendly colors: blue (match), orange (partial) and gray (no match).",
   "game.announceWin": "{name}: correct! That's today's character.",
-  "game.announce": "{name}: {details}."
+  "game.announce": "{name}: {details}.",
+  "header.archive": "Previous days",
+  "archive.empty": "There are no previous days yet. Come back tomorrow!",
+  "archive.note": "Previous days don't count towards your stats or streak.",
+  "archive.today": "Today",
+  "archive.solved": "Solved in {n} guesses",
+  "archive.solvedOne": "Solved on the first guess",
+  "archive.inProgress": "In progress: {n} guesses",
+  "archive.inProgressOne": "In progress: 1 guess",
+  "archive.notPlayed": "Not played",
+  "archive.badge": "Previous day",
+  "archive.back": "Back to today's character",
+  "archive.hint": "Guess the character for day #{day}. It doesn't count towards your stats.",
+  "victory.answerPast": "That day's character was"
 }

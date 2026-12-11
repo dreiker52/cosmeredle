@@ -8,7 +8,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t("lang.switchTo")}
-      className="inline-flex overflow-hidden rounded-md border border-mist-700 text-sm font-semibold"
+      className="inline-flex overflow-hidden rounded-md border border-mist-700 text-xs font-semibold min-[360px]:text-sm"
     >
       {LANGS.map((l) => (
         <button
@@ -17,7 +17,7 @@ export function LanguageToggle() {
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
           className={
-            "px-2 py-1 uppercase sm:px-3 transition-colors " +
+            "px-1.5 py-1 uppercase min-[360px]:px-2 sm:px-3 transition-colors " +
             (lang === l ? "bg-brass-500 text-ink" : "text-mist-300 hover:bg-storm-800")
           }
         >

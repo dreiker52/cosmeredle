@@ -27,6 +27,11 @@ export function dayIndex(now: Date = new Date(), tz: string = GAME_TZ): number {
   return Math.round((ymdToUtc(gameDate(now, tz)) - ymdToUtc(LAUNCH_DATE)) / DAY_MS);
 }
 
+/** Fecha (YYYY-MM-DD) que corresponde al día número `day` del calendario. */
+export function dateForDay(day: number): string {
+  return new Date(ymdToUtc(LAUNCH_DATE) + day * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** Milisegundos hasta el próximo cambio de personaje (medianoche en GAME_TZ). */
 export function msUntilNextDay(now: Date = new Date(), tz: string = GAME_TZ): number {
   const today = dayIndex(now, tz);
