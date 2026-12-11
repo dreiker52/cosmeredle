@@ -7,6 +7,9 @@ import es from "../src/i18n/es.json";
 import en from "../src/i18n/en.json";
 import { recordGiveUp, recordWin, emptyStats } from "../src/lib/storage";
 import { detectLang } from "../src/i18n/I18nProvider";
+import { investitureLabels, investitureLabelsWithSystem, roots } from "../src/data/index";
+import { compareMulti } from "../src/game/compare";
+import type { Character } from "../src/data/schema";
 
 describe("datos", () => {
   it("los datos del repositorio son válidos", () => {
@@ -45,6 +48,16 @@ describe("estadísticas", () => {
     expect(s).toMatchObject({ played: 2, won: 2, currentStreak: 2, maxStreak: 2, totalGuesses: 6 });
     s = recordWin(s, 13, 5);
     expect(s).toMatchObject({ currentStreak: 1, maxStreak: 2 });
+  });
+
+  it("brumosos y ferrines se muestran como Brumoso/Ferrin (tipo) y comparten sistema", () => {
+    const misting = (inv: string[]) => ({ ...characters[0], investiture: inv }) as Character;
+    expect(investitureLabels(misting(["coinshot"]), "es")).toEqual(["Brumoso (Lanzamonedas)"]);
+    expect(investitureLabelsWithSystem(misting(["tineye"]), "en")).toEqual(["Misting (Tineye) — Allomancy"]);
+    expect(investitureLabels(misting(["mistborn"]), "es")).toEqual(["Nacido de la bruma"]);
+    expect(investitureLabels(misting(["skimmer"]), "es")).toEqual(["Ferrin (Ajustador)"]);
+    expect(compareMulti(["coinshot"], ["tineye"], roots.investiture)).toBe("partial");
+    expect(compareMulti(["coinshot"], ["coinshot"], roots.investiture)).toBe("correct");
   });
 
   it("rendirse cuenta como jugada, rompe la racha y la siguiente victoria empieza de cero", () => {

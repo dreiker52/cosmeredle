@@ -23,6 +23,10 @@ export function validateData(raw: { taxonomy: unknown; books: unknown; character
     if (e.system && (!t.investiture[e.system] || t.investiture[e.system].system)) {
       errors.push(`taxonomy: el poder "${id}" tiene un sistema inválido "${e.system}"`);
     }
+    const g = e.group ? t.investiture[e.group] : undefined;
+    if (e.group && (!g || g.group || g.system !== e.system)) {
+      errors.push(`taxonomy: el poder "${id}" tiene un grupo inválido "${e.group}"`);
+    }
   }
   const bookIds = new Set<string>();
   const orders = new Set<number>();

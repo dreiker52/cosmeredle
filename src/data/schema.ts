@@ -19,8 +19,9 @@ export const Taxonomy = z.object({
   worlds: z.record(z.string(), TaxonomyEntry),
   // Especie concreta; `group` es la especie general (p. ej. "alethi" -> "human", "unmade" -> "spren").
   species: z.record(z.string(), TaxonomyEntry.extend({ group: z.string().optional() })),
-  // Habilidad concreta; `system` es el sistema de Investidura (p. ej. "mistborn" -> "allomancy").
-  investiture: z.record(z.string(), TaxonomyEntry.extend({ system: z.string().optional() })),
+  // Habilidad concreta; `system` es el sistema de Investidura (p. ej. "mistborn" -> "allomancy") y
+  // `group`, el tipo general con el que se muestra (p. ej. "coinshot" -> "misting": "Brumoso (Lanzamonedas)").
+  investiture: z.record(z.string(), TaxonomyEntry.extend({ system: z.string().optional(), group: z.string().optional() })),
   series: z.record(z.string(), TaxonomyEntry),
 });
 

@@ -34,9 +34,15 @@ export function speciesLabel(id: string, lang: Lang): string {
   return group ? `${label("species", group, lang)} (${label("species", id, lang)})` : label("species", id, lang);
 }
 
+/** "Brumoso (Lanzamonedas)" o solo "Nacido de la bruma". */
+export function investitureLabel(id: string, lang: Lang): string {
+  const group = taxonomy.investiture[id]?.group;
+  return group ? `${label("investiture", group, lang)} (${label("investiture", id, lang)})` : label("investiture", id, lang);
+}
+
 /** Poderes en el orden de la ficha: "Nacido de la bruma, Astilla de Honor". */
 export function investitureLabels(c: Character, lang: Lang): string[] {
-  return c.investiture.map((id) => label("investiture", id, lang));
+  return c.investiture.map((id) => investitureLabel(id, lang));
 }
 
 /** Como investitureLabels, añadiendo el sistema cuando es distinto: "Nacido de la bruma — Alomancia". */
