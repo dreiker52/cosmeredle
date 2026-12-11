@@ -1,9 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { SearchBox } from "./SearchBox";
 import { GuessTable } from "./GuessTable";
 import { VictoryCard } from "./VictoryCard";
-import { targetForDay, useGame } from "./useGame";
+import { GIVE_UP_AFTER, useGame } from "./useGame";
 import { COLUMNS } from "./GuessRow";
 import { compareCharacters } from "./compare";
 import { bookById, characterById, displayName, roots } from "../data/index";
@@ -18,6 +18,7 @@ interface Props {
 export function Game({ archiveDay = null, onBackToToday }: Props) {
   const { t, lang } = useI18n();
   const game = useGame(archiveDay);
+  const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const guessed = useMemo(() => new Set(game.guesses.map((g) => g.id)), [game.guesses]);
 
   // Resumen del último intento para lectores de pantalla (la tabla visual no se anuncia sola).
@@ -58,14 +59,14 @@ export function Game({ archiveDay = null, onBackToToday }: Props) {
         <span className="font-display text-brass-300">#{game.day}</span>
         <span>{t("game.guessCount", { n: game.guesses.length })}</span>
       </div>
-      {game.solved ? (
+      {game.solved || game.gaveUp ? (
         <VictoryCard
           day={game.day}
           target={game.target}
           guesses={game.guesses}
           streak={game.stats.currentStreak}
           archived={game.archived}
-          yesterday={!game.archived && game.day > 0 ? targetForDay(game.day - 1) : undefined}
+          gaveUp={game.gaveUp}
         />
       ) : (
         <>
@@ -75,6 +76,34 @@ export function Game({ archiveDay = null, onBackToToday }: Props) {
             </p>
           )}
           <SearchBox exclude={guessed} onSelect={game.guess} />
+          {game.guesses.length >= GIVE_UP_AFTER && (
+            <div className="text-center text-sm">
+              {confirmGiveUp ? (
+                <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                  <span className="text-mist-300">
+                    {t(game.archived ? "giveUp.confirmPast" : "giveUp.confirm")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmGiveUp(false);
+                      game.giveUp();
+                    }}
+                    className="rounded-md border border-brass-700 px-3 py-1 font-semibold text-brass-300 hover:bg-storm-800"
+                  >
+                    {t("giveUp.yes")}
+                  </button>
+                  <button type="button" onClick={() => setConfirmGiveUp(false)} className="text-storm-400 underline hover:text-storm-50">
+                    {t("giveUp.no")}
+                  </button>
+                </p>
+              ) : (
+                <button type="button" onClick={() => setConfirmGiveUp(true)} className="text-storm-400 underline hover:text-storm-50">
+                  {t("giveUp.button")}
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
       <GuessTable guesses={game.guesses} target={game.target} lastGuessId={game.lastGuessId} />

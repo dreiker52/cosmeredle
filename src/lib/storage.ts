@@ -14,10 +14,11 @@ export interface Stats {
   lastWonDay: number | null;
 }
 
-/** Progreso de un día: intentos en orden y si se resolvió. */
+/** Progreso de un día: intentos en orden, si se resolvió y si el jugador se rindió. */
 export interface DayProgress {
   guesses: string[];
   solved: boolean;
+  gaveUp?: boolean;
 }
 
 export interface SaveData {
@@ -78,7 +79,7 @@ export function progressFor(data: SaveData, day: number): DayProgress | undefine
   const archived = data.archive[day];
   if (archived) return archived;
   const g = data.game;
-  return g && g.dayIndex === day ? { guesses: g.guesses, solved: g.solved } : undefined;
+  return g && g.dayIndex === day ? { guesses: g.guesses, solved: g.solved, gaveUp: g.gaveUp } : undefined;
 }
 
 /**
@@ -89,7 +90,7 @@ export function withProgress(data: SaveData, day: number, progress: DayProgress,
   const archive = { ...data.archive };
   if (!daily) return { ...data, archive: { ...archive, [day]: progress } };
   const g = data.game;
-  if (g && g.dayIndex !== day) archive[g.dayIndex] = { guesses: g.guesses, solved: g.solved };
+  if (g && g.dayIndex !== day) archive[g.dayIndex] = { guesses: g.guesses, solved: g.solved, gaveUp: g.gaveUp };
   delete archive[day];
   return { ...data, archive, game: { dayIndex: day, ...progress } };
 }
@@ -118,4 +119,9 @@ export function recordWin(stats: Stats, day: number, guesses: number): Stats {
     totalGuesses: stats.totalGuesses + guesses,
     lastWonDay: day,
   };
+}
+
+/** Actualiza las estadísticas al rendirse: cuenta como partida jugada y se pierde la racha. */
+export function recordGiveUp(stats: Stats): Stats {
+  return { ...stats, played: stats.played + 1, currentStreak: 0 };
 }

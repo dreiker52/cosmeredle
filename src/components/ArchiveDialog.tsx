@@ -33,6 +33,7 @@ export function ArchiveDialog({ playing, onSelect, onClose }: Props) {
     if (!p || p.guesses.length === 0) return t("archive.notPlayed");
     const n = p.guesses.length;
     if (p.solved) return n === 1 ? t("archive.solvedOne") : t("archive.solved", { n });
+    if (p.gaveUp) return t("archive.gaveUp", { n });
     return n === 1 ? t("archive.inProgressOne") : t("archive.inProgress", { n });
   };
 

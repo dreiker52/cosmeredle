@@ -12,10 +12,11 @@ interface Props {
   streak: number;
   /** Día anterior: sin racha ni cuenta atrás. */
   archived?: boolean;
-  yesterday: Character | undefined;
+  /** El jugador se rindió: se muestra la respuesta sin felicitar. */
+  gaveUp?: boolean;
 }
 
-export function VictoryCard({ day, target, guesses, streak, archived = false, yesterday }: Props) {
+export function VictoryCard({ day, target, guesses, streak, archived = false, gaveUp = false }: Props) {
   const guessCount = guesses.length;
   const { t, lang } = useI18n();
   const [showDetails, setShowDetails] = useState(false);
@@ -24,17 +25,23 @@ export function VictoryCard({ day, target, guesses, streak, archived = false, ye
   const [shareStatus, setShareStatus] = useState<ShareOutcome | null>(null);
 
   const onShare = async () => {
-    const header = t(guesses.length === 1 ? "share.headerOne" : "share.header", { day, n: guesses.length });
+    const header = gaveUp
+      ? t("share.headerGaveUp", { day, n: guesses.length })
+      : t(guesses.length === 1 ? "share.headerOne" : "share.header", { day, n: guesses.length });
     setShareStatus(await shareResult(shareText(header, guesses, target)));
   };
 
   return (
     <section aria-live="polite" className="rounded-xl border border-brass-700 bg-storm-900 p-5 text-center shadow-lg">
-      <h2 className="font-display text-2xl font-bold text-brass-300">{t("victory.title")}</h2>
+      <h2 className="font-display text-2xl font-bold text-brass-300">{t(gaveUp ? "giveUp.title" : "victory.title")}</h2>
       <p className="mt-2 text-mist-300">{t(archived ? "victory.answerPast" : "victory.answer")}</p>
       <p className="font-display text-3xl font-bold text-mist-100">{displayName(target, lang)}</p>
       <p className="mt-1 text-sm text-mist-300">
-        {guessCount === 1 ? t("victory.inOneGuess") : t("victory.inGuesses", { n: guessCount })}
+        {gaveUp
+          ? t("giveUp.afterGuesses", { n: guessCount })
+          : guessCount === 1
+            ? t("victory.inOneGuess")
+            : t("victory.inGuesses", { n: guessCount })}
         {!archived && ` · ${t("victory.streak", { n: streak })}`}
       </p>
 
@@ -96,11 +103,6 @@ export function VictoryCard({ day, target, guesses, streak, archived = false, ye
           <p className="text-sm text-mist-500">{t("game.nextIn")}</p>
           <Countdown />
         </div>
-      )}
-      {yesterday && (
-        <p className="mt-3 text-sm text-mist-500">
-          {t("victory.yesterday")} <span className="font-semibold text-mist-300">{displayName(yesterday, lang)}</span>
-        </p>
       )}
     </section>
   );

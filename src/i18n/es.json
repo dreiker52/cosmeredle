@@ -31,7 +31,6 @@
   "victory.showDetails": "Mostrar detalles (puede contener spoilers)",
   "victory.hideDetails": "Ocultar detalles",
   "victory.coppermind": "Ver en la Coppermind",
-  "victory.yesterday": "El personaje de ayer era",
   "victory.streak": "Racha actual: {n}",
   "header.about": "Acerca de",
   "modal.close": "Cerrar",
@@ -91,5 +90,14 @@
   "archive.badge": "Día anterior",
   "archive.back": "Volver al personaje de hoy",
   "archive.hint": "Adivina el personaje del día #{day}. No cuenta para las estadísticas.",
-  "victory.answerPast": "El personaje de ese día era"
+  "victory.answerPast": "El personaje de ese día era",
+  "giveUp.button": "Rendirse y ver la respuesta",
+  "giveUp.confirm": "¿Seguro? Perderás la racha.",
+  "giveUp.confirmPast": "¿Seguro que quieres ver la respuesta?",
+  "giveUp.yes": "Sí, rendirme",
+  "giveUp.no": "Seguir jugando",
+  "giveUp.title": "Te has rendido",
+  "giveUp.afterGuesses": "tras {n} intentos",
+  "share.headerGaveUp": "Cosmeredle #{day} — me rendí tras {n} intentos",
+  "archive.gaveUp": "Rendido tras {n} intentos"
 }

@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../src/App";
 import { I18nProvider } from "../src/i18n/I18nProvider";
-import { currentDay, targetForDay } from "../src/game/useGame";
+import { currentDay, GIVE_UP_AFTER, targetForDay } from "../src/game/useGame";
 import { characters, displayName } from "../src/data/index";
 import { load } from "../src/lib/storage";
 
@@ -93,6 +93,66 @@ describe("partida", () => {
     expect(lines.at(-1)).toBe("https://dreiker52.github.io/cosmeredle/");
     expect(text).not.toContain(target.name);
     expect(await screen.findByText("¡Copiado al portapapeles!")).toBeTruthy();
+  });
+});
+
+describe("rendirse", () => {
+  const wrongIds = characters.filter((c) => c.id !== target.id).map((c) => c.id);
+
+  /** Partida de hoy con `n` fallos y una racha previa de 3. */
+  function seed(n: number) {
+    const today = currentDay();
+    localStorage.setItem(
+      "cosmeredle",
+      JSON.stringify({
+        version: 1,
+        settings: { lang: "es", seenHelp: true },
+        game: { dayIndex: today, guesses: wrongIds.slice(0, n), solved: false },
+        archive: {},
+        stats: { played: 3, won: 3, currentStreak: 3, maxStreak: 3, totalGuesses: 9, lastWonDay: today - 1 },
+      }),
+    );
+  }
+
+  it("no ofrece rendirse antes de llegar al mínimo de fallos", () => {
+    seed(GIVE_UP_AFTER - 1);
+    renderApp();
+    expect(screen.queryByRole("button", { name: "Rendirse y ver la respuesta" })).toBeNull();
+  });
+
+  it("tras confirmar muestra la respuesta, pierde la racha y se comparte como rendición", async () => {
+    seed(GIVE_UP_AFTER);
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const { unmount } = renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Rendirse y ver la respuesta" }));
+    await user.click(screen.getByRole("button", { name: "Seguir jugando" }));
+    expect(screen.getByRole("combobox")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Rendirse y ver la respuesta" }));
+    await user.click(screen.getByRole("button", { name: "Sí, rendirme" }));
+    expect(screen.getByText("Te has rendido")).toBeTruthy();
+    expect(screen.getByText(displayName(target, "es"))).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(load().stats).toMatchObject({ played: 4, won: 3, currentStreak: 0, maxStreak: 3 });
+
+    await user.click(screen.getByRole("button", { name: "Compartir resultado" }));
+    expect((writeText.mock.calls[0][0] as string).split("\n")[0]).toBe(
+      `Cosmeredle #${currentDay()} — me rendí tras ${GIVE_UP_AFTER} intentos`,
+    );
+
+    unmount();
+    renderApp();
+    expect(screen.getByText("Te has rendido")).toBeTruthy();
+  });
+
+  it("al acertar no se muestra el personaje de ayer", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await guess(user, target.name);
+    expect(screen.queryByText(/personaje de ayer/)).toBeNull();
   });
 });
 

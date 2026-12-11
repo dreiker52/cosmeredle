@@ -5,7 +5,7 @@ import books from "../data/books.json";
 import characters from "../data/characters.json";
 import es from "../src/i18n/es.json";
 import en from "../src/i18n/en.json";
-import { recordWin, emptyStats } from "../src/lib/storage";
+import { recordGiveUp, recordWin, emptyStats } from "../src/lib/storage";
 import { detectLang } from "../src/i18n/I18nProvider";
 
 describe("datos", () => {
@@ -45,5 +45,12 @@ describe("estadísticas", () => {
     expect(s).toMatchObject({ played: 2, won: 2, currentStreak: 2, maxStreak: 2, totalGuesses: 6 });
     s = recordWin(s, 13, 5);
     expect(s).toMatchObject({ currentStreak: 1, maxStreak: 2 });
+  });
+
+  it("rendirse cuenta como jugada, rompe la racha y la siguiente victoria empieza de cero", () => {
+    let s = recordWin(recordWin(emptyStats(), 10, 4), 11, 2);
+    s = recordGiveUp(s);
+    expect(s).toMatchObject({ played: 3, won: 2, currentStreak: 0, maxStreak: 2, totalGuesses: 6 });
+    expect(recordWin(s, 13, 3)).toMatchObject({ currentStreak: 1, maxStreak: 2 });
   });
 });

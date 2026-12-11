@@ -31,7 +31,6 @@
   "victory.showDetails": "Show details (may contain spoilers)",
   "victory.hideDetails": "Hide details",
   "victory.coppermind": "View on the Coppermind",
-  "victory.yesterday": "Yesterday's character was",
   "victory.streak": "Current streak: {n}",
   "header.about": "About",
   "modal.close": "Close",
@@ -91,5 +90,14 @@
   "archive.badge": "Previous day",
   "archive.back": "Back to today's character",
   "archive.hint": "Guess the character for day #{day}. It doesn't count towards your stats.",
-  "victory.answerPast": "That day's character was"
+  "victory.answerPast": "That day's character was",
+  "giveUp.button": "Give up and see the answer",
+  "giveUp.confirm": "Are you sure? You'll lose your streak.",
+  "giveUp.confirmPast": "Are you sure you want to see the answer?",
+  "giveUp.yes": "Yes, give up",
+  "giveUp.no": "Keep playing",
+  "giveUp.title": "You gave up",
+  "giveUp.afterGuesses": "after {n} guesses",
+  "share.headerGaveUp": "Cosmeredle #{day} — gave up after {n} guesses",
+  "archive.gaveUp": "Gave up after {n} guesses"
 }

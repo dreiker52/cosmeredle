@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { characterById, schedule } from "../data/index";
 import type { Character } from "../data/schema";
 import { characterIdForDay, dayIndex } from "../lib/daily";
-import { load, progressFor, recordWin, save, withProgress, type Stats } from "../lib/storage";
+import { load, progressFor, recordGiveUp, recordWin, save, withProgress, type Stats } from "../lib/storage";
+
+/** Fallos necesarios para que aparezca la opción de rendirse. */
+export const GIVE_UP_AFTER = 10;
 
 /**
  * Día que se juega. Antes del lanzamiento se juega el día 0.
@@ -25,12 +28,15 @@ interface DayState {
   day: number;
   guesses: string[];
   solved: boolean;
+  gaveUp: boolean;
 }
 
 function loadDay(day: number): DayState {
   const p = progressFor(load(), day);
   // Ignora ids que ya no existan (p. ej. un personaje eliminado de los datos).
-  return p ? { day, guesses: p.guesses.filter((id) => characterById.has(id)), solved: p.solved } : { day, guesses: [], solved: false };
+  return p
+    ? { day, guesses: p.guesses.filter((id) => characterById.has(id)), solved: p.solved, gaveUp: !p.solved && !!p.gaveUp }
+    : { day, guesses: [], solved: false, gaveUp: false };
 }
 
 export interface Game {
@@ -39,12 +45,16 @@ export interface Game {
   /** Intentos en orden cronológico. */
   guesses: Character[];
   solved: boolean;
+  /** El jugador se rindió (la partida terminó sin acertar). */
+  gaveUp: boolean;
   /** Se está jugando un día anterior (no cuenta para las estadísticas). */
   archived: boolean;
   stats: Stats;
   /** Id del último intento hecho en esta sesión (para animar solo esa fila). */
   lastGuessId: string | null;
   guess: (id: string) => void;
+  /** Termina la partida mostrando la respuesta (solo tras GIVE_UP_AFTER fallos). */
+  giveUp: () => void;
 }
 
 /** `archiveDay`: día anterior que se quiere jugar; sin él se juega el del día. */
@@ -70,27 +80,39 @@ export function useGame(archiveDay: number | null = null): Game {
 
   const guess = useCallback(
     (id: string) => {
-      if (!target || state.solved || state.guesses.includes(id) || !characterById.has(id)) return;
+      if (!target || state.solved || state.gaveUp || state.guesses.includes(id) || !characterById.has(id)) return;
       const guesses = [...state.guesses, id];
       const solved = id === target.id;
       const data = load();
       const newStats = solved && !archived ? recordWin(data.stats, state.day, guesses.length) : data.stats;
       save({ ...withProgress(data, state.day, { guesses, solved }, !archived), stats: newStats });
-      setState({ day: state.day, guesses, solved });
+      setState({ day: state.day, guesses, solved, gaveUp: false });
       setStats(newStats);
       setLastGuessId(id);
     },
     [state, target, archived],
   );
 
+  const giveUp = useCallback(() => {
+    if (!target || state.solved || state.gaveUp || state.guesses.length < GIVE_UP_AFTER) return;
+    const data = load();
+    const newStats = archived ? data.stats : recordGiveUp(data.stats);
+    save({ ...withProgress(data, state.day, { guesses: state.guesses, solved: false, gaveUp: true }, !archived), stats: newStats });
+    setState({ ...state, gaveUp: true });
+    setStats(newStats);
+    setLastGuessId(null);
+  }, [state, target, archived]);
+
   return {
     day: state.day,
     target,
     guesses: state.guesses.map((id) => characterById.get(id)!),
     solved: state.solved,
+    gaveUp: state.gaveUp,
     archived,
     stats,
     lastGuessId,
     guess,
+    giveUp,
   };
 }
